@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en"><head><title>GeoFS - Free Online Flight Simulator</title><meta name="description" content="GeoFS is a free flight simulator using global satellite images and running in your web browser or as a mobile app. Realistic and multiplayer, GeoFS provides real-life commercial traffic (ADS-B) and local weather conditions wherever you fly in the world."/><link rel="canonical" href="https://www.geo-fs.com/" /><script>window.geofs = window.geofs || {};</script>
+<script>geofs.version = '3.9';</script>
+<script>geofs.forcePreferenceResetOnVersionChange = '';</script>
+<script>geofs.multiplayerHost = 'https://mps.geo-fs.com';</script>
+<script>geofs.MPSMinUpdateDelay = 500;</script>
+<script>geofs.MPSMapUpdatePeriod = 10000;</script>
+<script>geofs.domain = 'www.geo-fs.com';</script>
+<script>geofs.userRoles = {"anonymous":0,"authenticated":1,"student":2,"instructor":3,"editor":11,"licenseadmin":40,"subscribed":80,"admin":100};</script>
+<script>geofs.masterDomain = 'geo-fs.com';</script>
+<script>geofs.scheme = 'https://';</script>
+<script>geofs.url = 'https://www.geo-fs.com';</script>
+<script>geofs.localUrl = 'https://www.geo-fs.com/';</script>
+<script>geofs.multiplayerModelUrl = 'https://www.geo-fs.com';</script>
+<script>geofs.googleAppId = '208044912282-4g0gk5oum6gecc2d7ll1ensv921l12us.apps.googleusercontent.com';</script>
+<script>geofs.facebookAppId = '404853203195387';</script>
+<script>geofs.dataServer = 'https://data.geo-fs.com/';</script>
+<script>geofs.srtmServer = 'https://data.geo-fs.com/srtm/';</script>
+<script>geofs.blackMarbleServer = 'https://data.geo-fs.com/bm/';</script>
+<script>geofs.osmTileProvider = 'https://data.geo-fs.com/osm/{z}/{x}/{y}.png';</script>
+<script>geofs.landuseServer = 'https://data.geo-fs.com/landuse/';</script>
+<script>geofs.buildingServer = 'https://data.geo-fs.com/buildings/';</script>
+<script>geofs.treeServer = 'https://data.geo-fs.com/trees/';</script>
+<script>geofs.treeServerExtension = '.glbz';</script>
+<script>geofs.objectServer = 'https://data.geo-fs.com/landmarks/';</script>
+<script>geofs.weatherServer = 'https://weather.geo-fs.com/';</script>
+<script>geofs.ionkey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJiMWQ1NWRlMy1lZmM3LTRlNDYtYWQyOS1hZDlmZmMyZGRiZWUiLCJpZCI6NzYsInNjb3BlcyI6WyJhc3IiXSwiYXNzZXRzIjpbMV0sImlhdCI6MTU1MzUwOTAwMX0.AlJJNDP3yr3dOLmcMnuJdsODGrVoSpm9lvtcXuGM99M';</script>
+<script>geofs.googleAPIKey = 'AIzaSyAkM_2eRnvbh0Te_MQjbGrQbF1UBDsv5_E';</script>
+<meta http-equiv="content-type" content="text/html; charset=utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/images/icons/favicon.ico" />
+    <link rel='apple-touch-icon' href='/images/icons/apple-touch-icon.png'>
+
+<script>
+window.eventdone = {};
+
+window.executeOnEventDone = function(eventName, callback) {
+    if (window.eventdone[eventName]) {
+        try {
+            callback();
+        }
+        catch(e) {
+            console.log(e);
+        }
+    }
+    else {
+        window.addEventListener(eventName, callback);
+    }
+};
+
+window.fireBasicEvent = function(eventName) {
+
+    if (typeof(Event) === 'function') {
+        var event = new Event(eventName);
+    }
+    else{
+        // IE compatibility
+        var event = document.createEvent('Event');
+        event.initEvent(eventName, true, true);
+    }
+
+    window.eventdone[eventName] = true;
+    window.dispatchEvent(event);
+};
+
+window.addEventListener('load', function() {
+
+    var scripts = document.getElementsByTagName('script');
+    var deferredScripts = Array.from(scripts).filter(script => script.getAttribute('data-deferredsrc'));
+
+    function loadDeferredScript(i) {
+
+        var script = deferredScripts[i];
+
+        if (i >= deferredScripts.length) {
+            window.fireBasicEvent('deferredload');
+            window.fireBasicEvent('afterDeferredload');
+            return;
+        }
+
+        script.onload = script.onerror = function() {
+            // load next deferred script
+            loadDeferredScript(i + 1);
+        };
+
+        script.setAttribute("src", script.getAttribute("data-deferredsrc"));
+        script.removeAttribute("data-deferredsrc");
+    }
+
+    loadDeferredScript(0);
+});
+
+</script>
+
+
+<!-- Global site tag (gtag.js) - Google Analytics --><script data-deferredsrc="https://www.googletagmanager.com/gtag/js?id=UA-2996341-8"></script><script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'UA-2996341-8');
+    </script><!-- includes --><link rel="stylesheet" type="text/css" href="/css/commonCSS.css?kc=24" media="screen"/><script data-deferredsrc="/js/commonJS.js?kc=17"></script><style>.mdl-ripple { background: #000; opacity: 0.001; }</style>
+</head>
+<body class="">
+    <div class="geofs mdl-layout--fixed-header mdl-layout--no-desktop-drawer-button">
+
+		<header class="geofs-header mdl-layout__header">
+            <div aria-expanded="false" role="button" tabindex="0" class="mdl-layout__drawer-button geofs-notBigScreen"><i class="material-icons"></i></div>
+			<div class="mdl-layout__header-row">
+				<a href="/">
+				    <img class="mdl-layout-title geofs-tooltip" style="margin-right: 20px; outline: none;" src="/images/geofs.png" alt="GeoFS Logo - Click to return to Home Page" title="Home Page"/>
+                </a>
+
+				<div class="mdl-layout-spacer"></div>
+
+				<!-- FLY! Button -->
+				<div class="mdl-navigation">
+				    <a class="mdl-button mdl-js-button mdl-button--raised geofs-mediumScreenOnly mdl-js-ripple-effect" href="/pages/instructions.php">Instructions</a>
+
+                    <a class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect mdl-button--accent geofs-fly-button" href="/geofs.php?v=3.9"><i class="material-icons">&#xE905;</i> Fly!</a>
+
+                    <button class="mdl-button mdl-js-button mdl-button--raised mdl-js-ripple-effect geofs-bigScreenOnly" style="color: white; width: 130px; padding-left: 25px;" id="geofs-more-menu">
+                        More <i class="material-icons">&#xE5D4;</i>
+                    </button>
+
+                    <ul class="mdl-menu mdl-menu--bottom-left mdl-js-menu mdl-js-ripple-effect" for="geofs-more-menu">
+
+                        <a class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored mdl-js-ripple-effect" style="display: block; margin: 5px;" title="Learn about GeoFS HD Aerial Imagery subscriptions" href="/pages/hd.php">GeoFS HD</a>
+
+                        <a class="mdl-button mdl-js-button mdl-button--raised mdl-button--accent mdl-js-ripple-effect" style="display: block; margin: 5px; background-color: #26434b;" title="GeoFS PRO for Schools & Businesses" href="https://pro.geo-fs.com">GEOFS PRO</a>
+
+                        <a class="mdl-button mdl-js-button mdl-button--raised mdl-button--accent mdl-js-ripple-effect" style="display: block; margin: 5px;" title="Learn more about GeoFS apps for mobile" href="/pages/mobile.php">Mobile Apps</a>
+
+                        <li class="mdl-menu__item"><a href="/pages/map.php" target="_blank">Live Map</a></li>
+
+                        <li class="mdl-menu__item"><a href="/pages/media.php">Media & Branding</a></li>
+                        <li class="mdl-menu__item"><a href="/pages/testimonials.php">Testimonials</a></li>
+                        <li class="mdl-menu__item"><a href="/pages/about.php">About</a></li>
+                        <li class="mdl-menu__item"><a href="/pages/credits.php">Credits</a></li>
+                        <li class="mdl-menu__item"><a href="/pages/documentation.php">Documentation</a></li>
+                        <li class="mdl-menu__item"><a href="https://blog.geo-fs.com" target="_blank">Blog</a></li>
+                    </ul>
+                </div>
+
+
+				<div class="mdl-layout-spacer"></div>
+
+                <div class="geofs-mediumScreenOnly">
+                    <script>geofs.userRecord={"id":0,"sessionId":"8rbjlachh1ktmf0l31t9qonojs","role":0,"password":"***","subscription":null};</script>
+<script>geofs.userRecord.muteList=[];</script>
+<script>geofs.userRecord.muteListMap={'':1};</script>
+
+<div class="geofs-auth geofs-htmlView">
+
+                <a href="/pages/account.php?action=edit" class="mdl-button mdl-js-button geofs-callsign" title="You are currently not logged in">Foo <i class="material-icons">no_accounts</i></a>
+                <div class="geofs-authForm">
+                
+                    
+                    <img data-deferredsrc="/images/facebook-login.png" class="geofs-facebook-login geofs-hideForApp" alt="Facebook login button" />
+                    <!--<div class="fb-login-button" data-size="large" data-show-faces="false" data-auto-logout-link="false" onlogin="loginFacebook" data-scope="public_profile, email"></div>-->
+                    <!--<div class="fb-login-button" data-width="90" data-size="medium" data-button-type="" data-layout="" data-auto-logout-link="false" data-use-continue-as="false"></div>-->
+
+                    <div class="geofs-google-signin google-signin geofs-hideForApp" id="google-signin1"></div>
+                                <a href="/pages/instructions.php" target="_blank" class="geofs-help geofs-hideForMobile">
+                    <i class="material-icons">help_outline</i>
+                </a>
+            </div>
+        </div>                </div>
+			</div>
+		</header>
+
+        <!-- Drawer -->
+        <div class="mdl-layout__drawer">
+            <nav class="mdl-navigation">
+                
+<div class="geofs-auth geofs-htmlView">
+
+                <a href="/pages/account.php?action=edit" class="mdl-button mdl-js-button geofs-callsign" title="You are currently not logged in">Foo <i class="material-icons">no_accounts</i></a>
+                <div class="geofs-authForm">
+                
+                    
+                    <img data-deferredsrc="/images/facebook-login.png" class="geofs-facebook-login geofs-hideForApp" alt="Facebook login button" />
+                    <!--<div class="fb-login-button" data-size="large" data-show-faces="false" data-auto-logout-link="false" onlogin="loginFacebook" data-scope="public_profile, email"></div>-->
+                    <!--<div class="fb-login-button" data-width="90" data-size="medium" data-button-type="" data-layout="" data-auto-logout-link="false" data-use-continue-as="false"></div>-->
+
+                    <div class="geofs-google-signin google-signin geofs-hideForApp" id="google-signin2"></div>
+                                <a href="/pages/instructions.php" target="_blank" class="geofs-help geofs-hideForMobile">
+                    <i class="material-icons">help_outline</i>
+                </a>
+            </div>
+        </div>                <hr/>
+                <a class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored mdl-js-ripple-effect" style="color: white;" title="Learn about GeoFS HD Aerial Imagery subscriptions" href="/pages/hd.php">GeoFS HD</a>
+                <a class="mdl-button mdl-js-button mdl-button--raised mdl-button--accent mdl-js-ripple-effect" style="background-color: #47737f;" title="GeoFS licences for Schools" href="/pages/schools.php">Schools</a>
+                <a class="mdl-button mdl-js-button mdl-button--raised mdl-button--accent mdl-js-ripple-effect" style="background-color: #26434b;" title="GeoFS licences for Businesses" href="/pages/businesses.php">Businesses</a>
+                <a class="mdl-button mdl-js-button mdl-button--raised mdl-button--accent mdl-js-ripple-effect" title="Learn more about GeoFS apps for mobile" href="/pages/mobile.php">Mobile Apps</a>
+                <a class="mdl-navigation__link" href="/pages/instructions.php">Instructions</a>
+                <a class="mdl-navigation__link" href="/pages/map.php" target="_blank">Live Map</a>
+                <a class="mdl-navigation__link" href="/pages/testimonials.php">Testimonials</a>
+                <a class="mdl-navigation__link" href="/pages/media.php">Media & Branding</a>
+                <a class="mdl-navigation__link" href="/pages/about.php">About</a>
+                <a class="mdl-navigation__link" href="/pages/credits.php">Credits</a>
+                <a class="mdl-navigation__link" href="https://blog.geo-fs.com"  target="_blank">Blog</a>
+            </nav>
+        </div>
+
+		<main class=""><script>document.cookie = "NVA=0; expires=" + new Date(new Date().getTime() - 60*60*1000*24).toGMTString()</script>
+<script>window.executeOnEventDone ? window.executeOnEventDone('afterDeferredload', function() {document.body.classList.remove('geofs-subscribed', 'geofs-subscribed-sr', 'geofs-subscribed-hd');}) : null;</script>
+<script type="application/ld+json">{
+"@context": "https://schema.org",
+"@type": "VideoGame",
+"name": [
+    {
+        "@language": "en",
+        "@value": "GeoFS"
+    }
+],
+"description": "Online Flight Simulator with worldwide satellite images.",
+"url": "https://www.geo-fs.com",
+"image": "https://www.geo-fs.com/images/poster.jpg",
+"screenshot": "https://www.geo-fs.com/images/cover.jpg",
+"publisher":"GeoFS",
+"genre":["Flight Simulation"],
+"applicationCategory": ["Game, Simulator"],
+"sameAs": [
+    "https://www.youtube.com/c/GeoFS"
+],
+"gamePlatform":["PC", "iOS", "Android"],
+"operatingSystem": ["Window", "OSX", "Linux", "iOS", "Android"]
+}</script>            <div class="geofs-header-frame">
+
+                <div class="geofs-header-frame-content" style="flex-direction: column;">
+
+                    <div class="geofs-header-title" style="text-align: center; align-self: center;">
+                        <h1 class="geofs-photo-title">The Accessible Flight Simulator</h1>
+                        <h2 class="geofs-photo-text">Free - Web Based - Multiplayer - Global Satellite Images</h2>
+                    </div>
+
+                    <div class="geofs-info-frame">
+<!--
+                        <div class="geofs-info-message" style="text-align: center;">
+                            <a href="https://flightsimexpo.com/?utm_source=geofs&utm_medium=banner&utm_campaign=2026" target="_blank"><img src="/images/news/fsexpo26.png" style="float: right;width: 200px;margin-top: -40px;"></a>
+                            GeoFS will be at the SAINT PAUL RiverCentre in June for <a href="https://flightsimexpo.com/?utm_source=geofs&utm_medium=banner&utm_campaign=2026" target="_blank">FlightSimExpo 2026!</a>
+                        </div>
+-->
+                        <div class="geofs-info-message" style="text-align: center;">
+                            <a href="https://beta.geo-fs.com/geofs.php?a=22"><img src="/images/news/40.png" style="float: left;width: 200px;margin-top: -40px;"></a>
+                            GeoFS 4.0 Beta is live. <a href="https://beta.geo-fs.com/geofs.php?a=22">Give it a try!</a>
+                        </div>
+<!--
+                        <div class="geofs-info-message" style="text-align: center;">
+                            <a href="https://flightsimweekend.com/" target="_blank"><img src="/images/fsweekend2026.png" style="float: right;width: 200px;margin-top: -40px;"></a>
+                            GeoFS will be at FS Weekend 2026 in the Netherlands.<a href="https://flightsimweekend.com/" target="_blank">Get your tickets!</a>
+                        </div>
+-->
+<!--
+                        <div class="geofs-info-message" style="text-align: center;">
+                            <a href="https://play.google.com/store/apps/details?id=com.geofs.sr" target="_blank"><img src="/images/mobile.png" style="float: left;width: 200px;margin-top: -40px;"></a>
+                            <a href="https://play.google.com/store/apps/details?id=com.geofs.sr" target="_blank">GeoFS Android App</a> is available on Google Play!
+                        </div>
+-->
+		    </div>
+
+                </div>
+
+                <carousel period="4000">
+                    <div class="photo-holder visible" style="background-image: url(/images/photos/header1-low-res.jpg?v=35);"></div>
+                    <source src="/images/photos/header1.jpg?v=35">
+
+                    <source src="/images/photos/header7.jpg?v=35">
+                    <source src="/images/photos/header8.jpg?v=35">
+                    <source src="/images/photos/header9.jpg?v=35">
+                    <source src="/images/photos/header10.jpg?v=35">
+                    <source src="/images/photos/header11.jpg?v=35">
+                    <source src="/images/photos/header12.jpg?v=35">
+
+                    <source src="/images/photos/header2.jpg?v=35">
+                    <source src="/images/photos/header3.jpg?v=35">
+                    <source src="/images/photos/header4.jpg?v=35">
+                    <source src="/images/photos/header5.jpg?v=35">
+                    <source src="/images/photos/header6.jpg?v=35">
+                </carousel>
+            </div>
+
+            <div class="geofs-header-frame-buttons">
+
+                <script>
+                    window.executeOnEventDone('deferredload', function() {
+                        $(document).on('loginchange', function() {
+                            $('.geofs-subscriptionDaysLeft').text(parseInt(geofs.userRecord.subscriptionDaysLeft) + 1);
+                        });
+                    });
+                </script>
+
+                <span class="geofs-onlyForSubscribers geofs-subscription-message">You have <b class="geofs-subscriptionDaysLeft">1</b> day(s) left on your HD subscription</span>
+                <a class="geofs-onlyForNonSubscribers mdl-button mdl-js-button mdl-button--raised mdl-button--accent mdl-js-ripple-effect geofs-resolution-button" href="/geofs.php">
+                    free with standard imagery
+                </a>
+                <a class="geofs-onlyForNonSubscribers mdl-button mdl-js-button mdl-button--raised mdl-button--primary mdl-js-ripple-effect geofs-resolution-button" href="/pages/hd.php">
+                    HD imagery on subscription
+                </a>
+            </div>
+
+			<div class="mdl-grid" style="padding: 0px;">
+                                    <div class="mdl-cell mdl-cell--10-col mdl-cell--1-offset-desktop geofs-adsense-container" style="text-align: center;">
+                         <div class="geofs-adsBlockedMessage" style="text-align: center;">
+    
+<a href="/pages/hd.php" target="_top" style="display: inline-block; text-align: center; width: 100%; height: 100%;">
+<img data-deferredsrc="/images/ba/hd_banner.jpg?k=1" style="max-width: 100%;" /></a></div>
+                         <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" obfuscation="none"></script>
+                         <ins class="adsbygoogle responsive-adsense"
+                              style="display:block;"
+                              data-ad-client="ca-pub-1808592532341984"
+                              data-ad-slot="1035588939"
+                              data-ad-format="auto"
+			      data-full-width-responsive="true"></ins>
+                         <script obfuscation="none">
+                            (adsbygoogle = window.adsbygoogle || []).push({});
+                         </script>
+                     </div>
+                
+				<div class="mdl-cell mdl-cell--10-col mdl-cell--1-offset-desktop mdl-cell--1-offset-tablet">
+				    <p class="geofs-text" style="margin-top: 20px;">
+                        GeoFS is a flight simulator with a global environment generated from satellite images and digital geographic data.
+                        You can run it for free in your web browser without anything to install, subscribe to worldwide HD aerial images (suitable for VFR flight) or install the available mobile Apps.
+                        <br/>Dedicated plans for schools or businesses are available with <a href="https://pro.geo-fs.com" target="_blank">GeoFS PRO</a>
+                    </p>
+				</div>
+				<div class="mdl-cell mdl-cell--5-col mdl-cell--1-offset-desktop mdl-cell--1-offset-tablet">
+                    <ul class="mdl-list">
+                        <li class="mdl-list__item mdl-list__item--two-line">
+                            <span class="mdl-list__item-primary-content">
+                                <i class="material-icons mdl-list__item-icon">&#xE80B;</i>
+                                <span>Free 1 meter/pixel, <a href="/pages/hd.php">AI enhanced</a>, global satellite images</span>
+                                <span class="mdl-list__item-sub-title">
+                                    Aerial <a href="/pages/hd.php">HD imagery on subscription.</a>
+                                </span>
+                            </span>
+                        </li>
+                        <li class="mdl-list__item">
+                            <span class="mdl-list__item-primary-content">
+                                <i class="material-icons mdl-list__item-icon">&#xE7EF;</i>
+                                Massively multiplayer
+                            </span>
+                        </li>
+                        <li class="mdl-list__item">
+                            <span class="mdl-list__item-primary-content">
+                                <i class="material-icons mdl-list__item-icon">&#xE55B;</i>
+                                Navigation charts with 40,000 referenced runways
+                            </span>
+                        </li>
+                        <li class="mdl-list__item">
+                            <span class="mdl-list__item-primary-content">
+                                <i class="material-icons mdl-list__item-icon">cell_tower</i>
+                                Radio Navigation (GPS, ADF, VOR, NDB, DME)
+                            </span>
+                        </li>
+                        <li class="mdl-list__item">
+                            <span class="mdl-list__item-primary-content">
+                                <i class="material-icons mdl-list__item-icon">&#xE905;</i>
+                                ADS-B (real-life) commercial traffic in real-time
+                            </span>
+                        </li>
+                        <li class="mdl-list__item">
+                            <span class="mdl-list__item-primary-content">
+                                <i class="material-icons mdl-list__item-icon">&#xE1B1;</i>
+                                Runs on Windows, Mac, Linux, Mobile (iOS, Android)
+                            </span>
+                        </li>
+                        <li class="mdl-list__item">
+                            <span class="mdl-list__item-primary-content">
+                                <i class="material-icons mdl-list__item-icon">&#xE30F;</i>
+                                Joystick support
+                            </span>
+                        </li>
+                        <li class="mdl-list__item">
+                            <span class="mdl-list__item-primary-content">
+                                <i class="material-icons mdl-list__item-icon">&#xE195;</i>
+                                30 available aircraft (+ community contributed)
+                            </span>
+                        </li>
+                        <li class="mdl-list__item mdl-list__item--two-line">
+                            <span class="mdl-list__item-primary-content">
+                                <i class="material-icons mdl-list__item-icon">&#xE3DD;</i>
+                                Configurable or real-time weather (METAR)
+                                <span class="mdl-list__item-sub-title">
+                                    wind, turbulences, thermals, ridge lift, clouds, precipitations, fog
+                                </span>
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="mdl-cell mdl-cell--5-col mdl-cell--1-offset-tablet geofs-aircraft-grid">
+
+                        <a href="/geofs.php?aircraft=1" title="Piper Cub" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/cub.png" style="width: 100px; height: 57px" alt="Piper Cub"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=2" title="Cessna 172" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/c172.png" style="width: 100px; height: 57px" alt="Cessna 172"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=3" title="Alphajet PAF" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/alphajet.png" style="width: 100px; height: 57px" alt="Alphajet PAF"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=4" title="Boeing 737-700" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/737-700.png" style="width: 100px; height: 57px" alt="Boeing 737-700"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=5" title="Embraer Phenom 100" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/phenom.png" style="width: 100px; height: 57px" alt="Embraer Phenom 100"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=6" title="de Havilland DHC6 Twin Otter" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/dhc6.png" style="width: 100px; height: 57px" alt="de Havilland DHC6 Twin Otter"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=7" title=" F-16 Fighting Falcon" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/f16.png" style="width: 100px; height: 57px" alt=" F-16 Fighting Falcon"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=8" title="Pitts S-1 Special" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/pitts.png" style="width: 100px; height: 57px" alt="Pitts S-1 Special"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=9" title="Eurocopter EC135" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/ec135.png" style="width: 100px; height: 57px" alt="Eurocopter EC135"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=10" title="Airbus A380" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/a380.png" style="width: 100px; height: 57px" alt="Airbus A380"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=11" title="Alisport Silent 2 Electro" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/silent2.png" style="width: 100px; height: 57px" alt="Alisport Silent 2 Electro"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=12" title="Pilatus PC-7 Mk-I" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/pilatus.png" style="width: 100px; height: 57px" alt="Pilatus PC-7 Mk-I"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=13" title="de Havilland Canada DHC-2 Beaver" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/dhc2.png" style="width: 100px; height: 57px" alt="de Havilland Canada DHC-2 Beaver"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=14" title="Colomban MC-15 Cri-cri" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/cricri.png" style="width: 100px; height: 57px" alt="Colomban MC-15 Cri-cri"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=15" title="Lockheed P-38 Lightning F-5B" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/p38.png" style="width: 100px; height: 57px" alt="Lockheed P-38 Lightning F-5B"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=16" title="Douglas DC-3" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/dc3.png" style="width: 100px; height: 57px" alt="Douglas DC-3"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=18" title="Sukhoi Su-35" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/su35.png" style="width: 100px; height: 57px" alt="Sukhoi Su-35"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=20" title="Concorde" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/concorde.png" style="width: 100px; height: 57px" alt="Concorde"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=21" title="Zlin Z-50" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/zlin.png" style="width: 100px; height: 57px" alt="Zlin Z-50"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=22" title="Cessna 152" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/c152.png" style="width: 100px; height: 57px" alt="Cessna 152"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=23" title="Piper PA-28 161 Warrior II Aerobility" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/pa28.png" style="width: 100px; height: 57px" alt="Piper PA-28 161 Warrior II Aerobility"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=24" title="Airbus A350" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/a350.png" style="width: 100px; height: 57px" alt="Airbus A350"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=25" title="Boeing 777-300ER" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/777-300.png" style="width: 100px; height: 57px" alt="Boeing 777-300ER"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=26" title="Antonov An-140" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/an140.png" style="width: 100px; height: 57px" alt="Antonov An-140"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=27" title="Boeing F/A-18F Super Hornet" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/fa18.png" style="width: 100px; height: 57px" alt="Boeing F/A-18F Super Hornet"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=28" title="Beechcraft Baron B55" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/b55.png" style="width: 100px; height: 57px" alt="Beechcraft Baron B55"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=29" title="Dassault Rafale" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/rafale.png" style="width: 100px; height: 57px" alt="Dassault Rafale"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=31" title="Potez 25" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/potez25.png" style="width: 100px; height: 57px" alt="Potez 25"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=40" title="Evektor Sportstar" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/sportstar.png" style="width: 100px; height: 57px" alt="Evektor Sportstar"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=41" title="szd-48-3 Jantar" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/jantar.png" style="width: 100px; height: 57px" alt="szd-48-3 Jantar"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=50" title="Paraglider" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/paraglider.png" style="width: 100px; height: 57px" alt="Paraglider"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=51" title="Major Tom (hot air balloon)" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/tom.png" style="width: 100px; height: 57px" alt="Major Tom (hot air balloon)"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=52" title="Hughes 269a/TH-55 Osage" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/hughes.png" style="width: 100px; height: 57px" alt="Hughes 269a/TH-55 Osage"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=53" title="Goat Airchair" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/goat.png" style="width: 100px; height: 57px" alt="Goat Airchair"/>
+                        </a>
+                        <a href="/geofs.php?aircraft=102" title="Citroen 2CV" rel="nofollow">
+                            <img data-deferredsrc="/images/planes/2cv.png" style="width: 100px; height: 57px" alt="Citroen 2CV"/>
+                        </a>
+
+                                    </div>
+            </div>
+
+            <div class="geofs-video-frame">
+                <video controls
+                    muted="true"
+                    data-deferredsrc="/videos/geofs-3.6-small.mp4">
+                </video>
+            </div>
+
+			<div class="mdl-grid">
+                <div class="mdl-cell mdl-cell--10-col mdl-cell--1-offset-desktop">
+                    <ul class="geofs-text">
+                        <li>GeoFS is using <a href="https://cesiumjs.org/" target="_blank" rel="nofollow">Cesium</a>, a virtual globe framework (just like Google Earth) that provides worldwide <b>photo-realistic landscape</b>.</li>
+                        <li>GeoFS is available for free with global standard resolution (10 meters per pixel) satellite images.</li>
+                        <li>Or it can be enhanced with a HD subscription to fly over high resolution, photo-realistic landscape. (Microsoft Bing Maps aerial images).</li>
+                        <li>GeoFS HD is particularly suitable for VFR practice as it makes easy to spot landmarks, roads and other small details used for navigation.</li>
+                        <li>Take a look at the <a href="/pages/media.php">screenshot gallery</a> for more examples.</li>
+                        <li><a href="/pages/hd.php">Learn more about GeoFS HD here</a>. You can try GeoFS HD for free, for one day.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="geofs-photo-frame" data-deferredbackground="/images/photos/hight-altitude-satellite-images.jpg?v=3">
+                <h1 class="geofs-photo-title">Global satellite images</h1>
+            </div>
+
+			<div class="mdl-grid">
+                <div class="mdl-cell mdl-cell--10-col mdl-cell--1-offset-desktop">
+                    <ul class="geofs-text">
+                        <li>Day/Nights cycles can be set manually or naturally based on location</li>
+                        <li>PAPI and Runway lights are available on major runways to help with approach.</li>
+                        <li>The location presets offers to fly directly to places of interest,</li>
+                        <li>or you can just search for any location and be instantly placed at the right spot.</li>
+                        <li>The map also provides everything required for navigation with air space, traffic, navaids and about 40,000 runways for take-off/approach.</li>
+                        <li>You can fly absolutely anywhere in the world.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="geofs-photo-frame" data-deferredbackground="/images/photos/737-cockpit.jpg?v=3">
+                <h1 class="geofs-photo-title">Accessible and realistic</h1>
+            </div>
+
+			<div class="mdl-grid">
+                <div class="mdl-cell mdl-cell--10-col mdl-cell--1-offset-desktop">
+                    <ul class="geofs-text">
+                        <li>GeoFS is a real flight simulator and provides a <b>realistic physics engine</b>.</li>
+                        <li>Flight dynamics is based on the laws of physics and simulate lift, drag and stall on all aircraft surfaces as you fly. Controls and instruments are simplified to make everything easier, even without any experience.</li>
+                        <li>Aircraft have been tweaked to match real-life performance.</li>
+                        <li>Instruments, are accurate and functional and all the newest GeoFS aircraft are equipped with a virtual cockpit.</li>
+                        <li>Weather data is retrieved from openweathermap.org, and processed to generate real-life atmospheric conditions at your current location</li>
+                        <li>Ridge lift is modeled so it is possible to practice soaring with the available gliders.</li>
+                        <li>Some aircraft are fitted with an autopilot.</li>
+                    </ul>
+                </div>
+
+                <div class="mdl-cell mdl-cell--12-col">
+                    <h1>Massively multiplayer</h1>
+                </div>
+            </div>
+
+            <!-- Embedded map -->
+            <iframe data-inviewsrc="/pages/map.php?lat=20&lon=-40&type=terrain&zoom=2&norunways=true&noauth=true" class="geofs-map-frame" style="border: 0px; width: 100%; height: 400px;" title="GeoFS Multiplayer Live Map"></iframe>
+            <a class="mdl-button mdl-button--colored mdl-js-button mdl-js-ripple-effect" href="/pages/map.php" target="_blank"><i class="material-icons">launch</i> Open full page map</a>
+
+            <div class="mdl-grid">
+                <div class="mdl-cell mdl-cell--10-col mdl-cell--1-offset-desktop">
+                    <ul class="geofs-text">
+                        <li>Fly together with other pilots and join one of the many <a href="https://disboard.org/servers/tag/geofs?sort=-member_count" target="_blank" rel="nofollow">GeoFS related Discord servers listed on Disboard.org</a> for voice communication and community events</li>
+                        <li>Get surounded with real-life commercial traffic with live and global ADS-B transponder data.</li>
+                    </ul>
+                </div>
+            </div>
+            <footer class="mdl-mega-footer">
+                <div class="mdl-mega-footer__middle-section">
+
+                    <div class="mdl-mega-footer__drop-down-section">
+                        <h1 class="mdl-mega-footer__heading">News and Community</h1>
+                        <ul class="mdl-mega-footer__link-list">
+                            <li><a href="https://geoflightsim.bsky.social" rel="nofollow" target="_blank">@GeoFlightSim on Bluesky</a></li>
+                            <li><a href="https://www.youtube.com/c/GeoFS" rel="nofollow" target="_blank">Youtube channel</a></li>
+                            <li><a href="https://www.facebook.com/groups/geofs/" rel="nofollow" target="_blank">Facebook GeoFS User Group</a></li>
+                            <li><a href="https://www.instagram.com/geoflightsim" rel="nofollow" target="_blank">Instagram</a></li>
+                            <li><a href="https://geofs.myspreadshop.com" rel="nofollow" target="_blank">Merchandising / Store</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="mdl-mega-footer__drop-down-section">
+                        <h1 class="mdl-mega-footer__heading">Info and Legal</h1>
+                        <ul class="mdl-mega-footer__link-list">
+                            <li><a href="/pages/terms.php">Terms</a></li>
+                            <li><a href="/pages/privacy.php">Privacy policy</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="mdl-mega-footer__drop-down-section">
+                        <h1 class="mdl-mega-footer__heading">Help</h1>
+                        <ul class="mdl-mega-footer__link-list">
+                            <li><a href="/pages/instructions.php#issues">Troubleshooting</a></li>
+                            <li><a href="/pages/contact.php">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mdl-mega-footer__bottom-section">
+                    <div class="mdl-logo">Copyright &copy; 2026 GeoFS</div>
+                </div>
+            </footer>
+
+        </main>
+	</div>
+</body>
+</html>
